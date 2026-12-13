@@ -1,6 +1,6 @@
 # Space Shooter — Galactic Defense
 
-**My personal arcade shooter.** A single-file HTML5 game — no build step, no dependencies, no accounts.
+**My personal arcade shooter.**
 
 ![Version](https://img.shields.io/badge/version-2.2.0-brightgreen) ![Single file](https://img.shields.io/badge/single%20file-index.html-orange) ![Platform](https://img.shields.io/badge/platform-browser%20%7C%20mobile-blue)
 
