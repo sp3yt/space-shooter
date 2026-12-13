@@ -4,7 +4,7 @@
 
 ![Version](https://img.shields.io/badge/version-2.1.0-brightgreen) ![Single file](https://img.shields.io/badge/single%20file-index.html-orange) ![Platform](https://img.shields.io/badge/platform-browser%20%7C%20mobile-blue)
 
-▶️ **Play it:** https://sp3blox.github.io/space-shooter/
+▶️ **Play it:** https://sp3yt.github.io/space-shooter/
 
 ---
 
@@ -58,12 +58,12 @@ Both control schemes are always active: the game detects touch and shows the mat
 
 **No APK is published yet.** The Releases page is currently empty, so there is nothing to download — the playable game is the web build linked at the top, which works in any mobile browser.
 
-An Android build (the same game wrapped in a WebView shell) will be attached to [Releases](https://github.com/SP3Blox/space-shooter/releases) once it has been built and tested. Until then, add the site to your home screen if you want an app-like launch.
+An Android build (the same game wrapped in a WebView shell) will be attached to [Releases](https://github.com/sp3yt/space-shooter/releases) once it has been built and tested. Until then, add the site to your home screen if you want an app-like launch.
 
 ## Running it locally
 
 ```bash
-git clone https://github.com/SP3Blox/space-shooter.git
+git clone https://github.com/sp3yt/space-shooter.git
 cd space-shooter
 python3 -m http.server 8000
 # open http://localhost:8000
