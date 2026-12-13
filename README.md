@@ -1,109 +1,95 @@
 # Space Shooter — Galactic Defense
 
-![Gameplay](https://img.shields.io/badge/genre-arcade%20shooter-blue) ![License](https://img.shields.io/badge/license-MIT-green) ![Single-file HTML5](https://img.shields.io/badge/built%20with-single%20HTML5-orange) ![Version](https://img.shields.io/badge/version-2.0.0-brightgreen)
+**My personal arcade shooter.** A single-file HTML5 game — no build step, no dependencies, no accounts.
 
-A fast, browser-based vertical space shooter. Pilot your fighter, blast waves of enemy ships, grab power-ups, and survive as every wave gets faster and harder.
+![Version](https://img.shields.io/badge/version-2.1.0-brightgreen) ![Single file](https://img.shields.io/badge/single%20file-index.html-orange) ![Platform](https://img.shields.io/badge/platform-browser%20%7C%20mobile-blue)
 
-## Overview
+▶️ **Play it:** https://sp3blox.github.io/space-shooter/
 
-- **Single file:** the entire game — UI, graphics, and logic — lives in one `index.html`. No build step, no dependencies to install. Just open it in a browser.
-- **Play online:** GitHub Pages serves the live game (see [Play online](#play-online)).
-- **Play offline:** open `index.html` locally, or install the Android build from [Releases](#android-app-releases).
-- **Wave progression:** every 15 kills advances a wave — spawn rate and enemy speed scale with your wave.
-- **Power-ups:** destroyed enemies can drop boosts (spread shot, rapid fire, extra life).
+---
 
-## Play online
+## What this is
 
-▶️ **[Play Space Shooter online](https://sp3blox.github.io/space-shooter/)**
+A vertical space shooter I built and maintain. You pilot one ship against endless waves of enemy craft, collect power-ups, and try to beat your own high score. The entire game — markup, styling, and logic — lives in `index.html`.
 
-## How to play
+- **Waves:** every 15 kills starts the next wave. Spawn rate and enemy speed ramp up with each wave.
+- **Lives:** you start with 3. A hit costs one life and gives you ~1.6 seconds of invulnerability. The run ends at zero — your best score is saved in the browser.
+- **Power-ups:** destroyed enemies can drop spread shot, rapid fire, or an extra life.
 
-| Action | Keyboard | Touch |
-| --- | --- | --- |
-| Move | Arrow keys / `A` `D` | Drag to move |
-| Fire | `Space` | Hold touch (auto-fires while dragging) |
-| Start / restart | `Enter`, `Space`, or click **Start Game** | Tap **Start Game** |
+## Controls
 
-You have **3 lives** (shown as ♥ in the HUD). Getting hit costs a life and makes you briefly invulnerable. Lose all lives and the run ends — press **Play Again** to retry.
+### Desktop
+| Action | Keys |
+| --- | --- |
+| Move | Arrow keys or `W` `A` `S` `D` |
+| Fire | Hold `Space`, or hold the mouse button |
+| Pause / resume | `P` or `Esc` |
+| Start / restart | `Enter`, `Space`, or the on-screen button |
 
-## Features
+### Phone / tablet
+| Action | Gesture |
+| --- | --- |
+| Move | Drag anywhere on the screen — the ship follows your finger, hovering slightly above it so it stays visible |
+| Fire | Automatic — you fire continuously while playing |
+| Pause | Switch away from the app; it freezes and resumes when you come back |
 
-- **6 enemy types** with different size, HP, speed, score, and firing behavior:
-  scout · fighter · raider · brute · hunter · support (heals itself)
-- **Power-ups:** spread shot (up to 3-way), rapid fire, extra life (max 5)
-- **Wave system:** difficulty ramps with every wave
-- **Effects:** particle explosions, scrolling starfield, enemy HP bars, invulnerability blink
-- **Responsive:** full-screen canvas with devicePixelRatio-aware rendering; works on desktop and mobile
-- **Offline-friendly:** no server, no accounts — your browser is the whole platform
+Both control schemes are always active: the game detects touch and shows the matching hints on the start screen.
 
 ## Enemies
 
-| Enemy | HP | Points | Notes |
+| Enemy | HP | Points | Behavior |
 | --- | --- | --- | --- |
-| Scout | 1 | 10 | Small and weak |
+| Scout | 1 | 10 | Common, no return fire |
 | Fighter | 2 | 25 | Shoots back |
-| Raider | 3 | 45 | Shoots more often |
-| Brute | 8 | 80 | Big and tanky |
-| Hunter | 2 | 50 | Fast, aggressive shooter |
-| Support | 1 | 30 | Slowly regenerates HP |
+| Raider | 3 | 45 | Bigger, shoots more often |
+| Brute | 8 | 80 | Slow, tanky, hits hard |
+| Hunter | 2 | 50 | Fast and aggressive |
+| Support | 1 | 30 | Regenerates HP over time |
 
-## Android app (Releases)
+## Power-ups
 
-The game targets Android as a **WebView app** (the HTML5 game wrapped in a native shell — no separate native code to maintain). Grab the latest build from the [Releases page](https://github.com/SP3Blox/space-shooter/releases):
+| Drop | Effect | Duration |
+| --- | --- | --- |
+| **S** — spread | Adds a shot direction (up to 3-way) | 15 s |
+| **R** — rapid | Roughly doubles fire rate | 10 s |
+| **+** — life | Adds one life (max 5) | — |
 
-1. On your phone, open **Releases** above and download the `.apk` from the newest release.
-2. Allow installs from your browser if Android asks (Settings → Special app access → Install unknown apps) — this is normal for sideloaded apps.
-3. Install and launch **Space Shooter**.
+## Android
 
-> The APK is a sideload build signed for personal use; it is **not** published on Google Play.
+**No APK is published yet.** The Releases page is currently empty, so there is nothing to download — the playable game is the web build linked at the top, which works in any mobile browser.
 
-### Build it yourself (from source)
+An Android build (the same game wrapped in a WebView shell) will be attached to [Releases](https://github.com/SP3Blox/space-shooter/releases) once it has been built and tested. Until then, add the site to your home screen if you want an app-like launch.
 
-```text
-space-shooter/
-├── index.html   # the whole game (HTML, CSS, JS in one file)
-├── README.md
-└── (android wrapper provided in the release source archive)
-```
-
-Options to produce an APK from this repo's `index.html`:
-
-- **Online builder (no local SDK):** open [apps.workers.dev / PWABuilder](https://www.pwabuilder.com/) or a similar WebView-to-APK service, point it at the [live site](https://sp3blox.github.io/space-shooter/), and download the generated Android package. This is the easiest path if you don't have the Android SDK installed.
-- **Local Android SDK:** create a WebView project in Android Studio, copy `index.html` into `app/src/main/assets/`, load it with `file:///android_asset/index.html`, set the app name/icon, then **Build → Build App Bundle / APK**.
-- **Capacitor / Cordova:** `npx cap add android` in a project containing this `index.html`, then build with Gradle.
-
-## Run locally
-
-No install needed:
+## Running it locally
 
 ```bash
 git clone https://github.com/SP3Blox/space-shooter.git
 cd space-shooter
-# open index.html in any modern browser, or serve it:
 python3 -m http.server 8000
-# then visit http://localhost:8000
+# open http://localhost:8000
 ```
 
-## Project structure
+Or just open `index.html` directly — everything is inline except the Google Fonts stylesheet, which falls back to system fonts offline.
+
+## Project layout
 
 ```text
-.
-├── index.html   # Space Shooter v2.0 — Galactic Defense (all-in-one game)
-└── README.md    # this file
+space-shooter/
+├── index.html   # the entire game (markup, CSS, JS)
+└── README.md
 ```
 
-Gameplay tuning lives in the `CONFIG` object at the top of the script in `index.html` (player speed, spawn rates, power-up durations, wave kill target, etc.).
+Tuning lives in the `CONFIG` object at the top of the script: player speed, bullet speed, fire cooldowns, spawn interval, power-up chance and durations, wave kill target, max lives.
 
 ## Tech
 
-- Vanilla HTML5 / CSS / JavaScript — Canvas 2D rendering
-- Google Fonts (Orbitron + Inter) for the HUD and menus
-- GitHub Pages for hosting the live demo
+- Vanilla HTML5 Canvas 2D — no frameworks, no bundler
+- Pointer Events for unified mouse/touch input
+- `localStorage` for the personal best score
+- GitHub Pages serving the web build
 
-## License
+## Ownership
 
-MIT — use, modify, and share freely.
+© 2026 SP3Blox. All rights reserved.
 
-## Contributing
-
-Issues and pull requests are welcome. Keep the game single-file and dependency-free unless there's a good reason not to.
+This is a personal project, not an open-source template. The code is public so the game can be played and reviewed — it is not offered for reuse, redistribution, or contributions.
