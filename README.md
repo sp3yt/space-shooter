@@ -68,37 +68,6 @@ The Android build is the same game in a fullscreen WebView shell: one Java activ
 
 This is a personal sideload build signed with a private key. It is not on Google Play yet.
 
-### Build it yourself (no Android Studio, no SDK)
-
-```bash
-pkg install aapt2 d8 apksigner zipalign openjdk-17   # Termux
-bash android/build.sh
-```
-
-Output: `android/build/SpaceShooter-2.1.0.apk`, signed with `~/keys/space-shooter.jks`. **Keep that keystore** — Android will only install updates signed with the same key.
-
-## Running it locally
-
-```bash
-git clone https://github.com/sp3yt/space-shooter.git
-cd space-shooter
-python3 -m http.server 8000
-# open http://localhost:8000
-```
-
-Or just open `index.html` directly — everything is inline except the Google Fonts stylesheet, which falls back to system fonts offline.
-
-## Project layout
-
-```text
-space-shooter/
-├── index.html     # the entire game (markup, CSS, JS)
-├── android/       # WebView shell, icon set and APK build script
-└── README.md
-```
-
-Tuning lives in the `CONFIG` object at the top of the script: player speed, bullet speed, fire cooldowns, spawn interval, power-up chance and durations, wave kill target, max lives.
-
 ## Roadmap
 
 2.1.0 is the first Android release. Planned next, working toward the polish of a store game:
