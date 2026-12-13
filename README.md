@@ -56,9 +56,18 @@ Both control schemes are always active: the game detects touch and shows the mat
 
 ## Android
 
-**No APK is published yet.** The Releases page is currently empty, so there is nothing to download — the playable game is the web build linked at the top, which works in any mobile browser.
+The Android build is the same game in a fullscreen WebView shell: one Java activity, no third-party libraries, and `index.html` bundled inside the APK — so it plays **offline**.
 
-An Android build (the same game wrapped in a WebView shell) will be attached to [Releases](https://github.com/sp3yt/space-shooter/releases) once it has been built and tested. Until then, add the site to your home screen if you want an app-like launch.
+**No APK is published yet** — the Releases page is still empty. A signed build can be produced locally in under a minute:
+
+### Build the APK (no Android Studio, no SDK)
+
+```bash
+pkg install aapt2 d8 apksigner zipalign openjdk-17   # Termux
+bash android/build.sh
+```
+
+Output: `android/build/SpaceShooter-2.1.0.apk`, signed with `~/keys/space-shooter.jks`. **Keep that keystore** — Android will only install updates signed with the same key.
 
 ## Running it locally
 
@@ -75,7 +84,8 @@ Or just open `index.html` directly — everything is inline except the Google Fo
 
 ```text
 space-shooter/
-├── index.html   # the entire game (markup, CSS, JS)
+├── index.html     # the entire game (markup, CSS, JS)
+├── android/       # WebView shell, icon set and APK build script
 └── README.md
 ```
 
