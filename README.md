@@ -58,9 +58,17 @@ Both control schemes are always active: the game detects touch and shows the mat
 
 The Android build is the same game in a fullscreen WebView shell: one Java activity, no third-party libraries, and `index.html` bundled inside the APK — so it plays **offline**.
 
-**No APK is published yet** — the Releases page is still empty. A signed build can be produced locally in under a minute:
+### Download
 
-### Build the APK (no Android Studio, no SDK)
+**[Space Shooter 2.1.0 APK →](https://github.com/sp3yt/space-shooter/releases/latest)** · 73 KB · Android 5.0+
+
+1. Download the `.apk` from Releases.
+2. Tap it; if Android blocks it, allow **Install unknown apps** for your browser or file manager.
+3. Install, then launch **Space Shooter** from your launcher.
+
+This is a personal sideload build signed with a private key. It is not on Google Play yet.
+
+### Build it yourself (no Android Studio, no SDK)
 
 ```bash
 pkg install aapt2 d8 apksigner zipalign openjdk-17   # Termux
@@ -90,6 +98,17 @@ space-shooter/
 ```
 
 Tuning lives in the `CONFIG` object at the top of the script: player speed, bullet speed, fire cooldowns, spawn interval, power-up chance and durations, wave kill target, max lives.
+
+## Roadmap
+
+2.1.0 is the first Android release. Planned next, working toward the polish of a store game:
+
+- Sound effects and music
+- Loading screen
+- Hand-drawn ship and enemy designs
+- Upgrade system (weapons, shields, speed)
+- Bosses and new wave types
+- Play Store-ready build (signed release, store listing, privacy policy)
 
 ## Tech
 
