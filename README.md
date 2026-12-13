@@ -66,10 +66,6 @@ The Android build is a native port of the same game: identical tuning, enemies, 
 
 **[Space Shooter 2.2.0 APK →](https://github.com/sp3yt/space-shooter/releases/latest)** · ~25 MB · Android 7.0+
 
-1. Download the `.apk` from Releases.
-2. Tap it; if Android blocks it, allow **Install unknown apps** for your browser or file manager.
-3. Install, then launch **Space Shooter** from your launcher.
-
 This is a personal sideload build signed with a private key. It is not on Google Play yet.
 
 ## Roadmap
@@ -81,14 +77,6 @@ This is a personal sideload build signed with a private key. It is not on Google
 - Upgrade system (weapons, shields, speed)
 - Bosses and new wave types
 - Play Store-ready build (signed release, store listing, privacy policy)
-
-## Tech
-
-- Vanilla HTML5 Canvas 2D — no frameworks, no bundler
-- Pointer Events for unified mouse/touch input
-- `localStorage` for the personal best score
-- Native Android build of the same game
-- GitHub Pages serving the web build
 
 ## Ownership
 
