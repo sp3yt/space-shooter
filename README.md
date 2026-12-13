@@ -2,7 +2,7 @@
 
 **My personal arcade shooter.**
 
-![Version](https://img.shields.io/badge/version-2.2.0-brightgreen) ![Single file](https://img.shields.io/badge/single%20file-index.html-orange) ![Platform](https://img.shields.io/badge/platform-browser%20%7C%20mobile-blue)
+![Version](https://img.shields.io/badge/version-2.2.0-brightgreen) ![Platform](https://img.shields.io/badge/platform-browser%20%7C%20mobile-blue)
 
 ▶️ **Play it:** https://sp3yt.github.io/space-shooter/
 
