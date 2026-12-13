@@ -190,6 +190,107 @@
 
     #best-line { font-size: 12px; color: var(--muted); letter-spacing: 1px; }
 
+    /* ---------- mute button ---------- */
+    #top-bar .mute {
+      margin-left: 12px;
+      padding: 6px 10px;
+      font-size: 14px;
+      line-height: 1;
+      color: var(--fg);
+      background: transparent;
+      border: 1px solid #2a3a4a;
+      border-radius: 6px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    #top-bar .mute:active { transform: scale(0.94); }
+
+    #top-bar .mute[aria-pressed="true"] {
+      opacity: 0.45;
+      border-color: #1c2633;
+    }
+
+    /* ---------- loading screen ---------- */
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      padding: 32px 24px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 38%, #111a2a 0%, #0a0a12 68%);
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+      opacity: 1;
+      visibility: visible;
+    }
+
+    #loader.done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #loader .logo {
+      font-family: 'Orbitron', monospace;
+      font-weight: 900;
+      font-size: clamp(26px, 7vw, 54px);
+      letter-spacing: 7px;
+      color: var(--accent);
+      text-shadow: 0 0 34px var(--accent-glow), 0 0 70px var(--accent-glow);
+    }
+
+    #loader .tagline {
+      font-size: 11px;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    #loader .ship {
+      width: 0;
+      height: 0;
+      border-left: 11px solid transparent;
+      border-right: 11px solid transparent;
+      border-bottom: 26px solid var(--accent);
+      filter: drop-shadow(0 0 12px var(--accent-glow));
+      animation: loader-float 1.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes loader-float {
+      from { transform: translateY(5px); }
+      to   { transform: translateY(-5px); }
+    }
+
+    #loader .track {
+      width: min(320px, 72vw);
+      height: 6px;
+      border-radius: 999px;
+      background: #17202e;
+      overflow: hidden;
+    }
+
+    #loader .bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #00997f, #00d4aa);
+      box-shadow: 0 0 16px var(--accent-glow);
+      transition: width 0.15s linear;
+    }
+
+    #loader .pct {
+      font-family: 'Orbitron', monospace;
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
     @media (max-width: 620px) {
       #hud {
         top: 56px;
@@ -215,7 +316,8 @@
 <body>
   <div id="top-bar">
     <span class="title">SPACE SHOOTER</span>
-    <span class="version">v2.1 — Galactic Defense</span>
+    <span class="version">v2.2 — Galactic Defense</span>
+    <button id="muteBtn" class="mute" type="button" aria-label="Sound on" aria-pressed="false">🔊</button>
   </div>
 
   <canvas id="game" aria-label="Space Shooter game area"></canvas>
@@ -239,12 +341,20 @@
     </div>
   </div>
 
-  <div id="overlay">
+  <div id="overlay" class="hidden">
     <h1 id="title">SPACE SHOOTER</h1>
     <p id="message">Blast through endless waves. Every 15 kills pushes you into the next wave.</p>
     <div class="controls" id="controls"></div>
     <button id="startBtn" type="button">START GAME</button>
     <div id="best-line"></div>
+  </div>
+
+  <div id="loader" role="status" aria-live="polite">
+    <div class="logo">SPACE SHOOTER</div>
+    <div class="tagline">Galactic Defense</div>
+    <div class="ship"></div>
+    <div class="track"><div class="bar" id="loaderBar"></div></div>
+    <div class="pct" id="loaderPct">Initializing 0%</div>
   </div>
 
   <script>
@@ -282,6 +392,10 @@
   const livesEl = document.querySelector("#lives .hud-value");
   const levelEl = document.querySelector("#level .hud-value");
   const bestEl = document.querySelector("#best .hud-value");
+  const loaderEl = document.getElementById("loader");
+  const loaderBar = document.getElementById("loaderBar");
+  const loaderPct = document.getElementById("loaderPct");
+  const muteBtn = document.getElementById("muteBtn");
 
   // ============= DEVICE / INPUT =============
   const isTouch =
@@ -352,6 +466,149 @@
     { type: "life",   color: "#00ffcc", weight: 10, label: "+" }
   ];
   const TOTAL_POWER_WEIGHT = POWER_UP_TYPES.reduce((sum, t) => sum + t.weight, 0);
+
+  // ============= AUDIO =============
+  // All sounds are synthesised with the Web Audio API, so the game still
+  // stays a single offline file — no audio downloads.
+  const Sound = (() => {
+    const STORE_KEY = "spaceShooterMuted";
+    let ctx = null;
+    let master = null;
+    let noise = null;
+    let muted = false;
+    let lastShotAt = 0;
+
+    try {
+      muted = localStorage.getItem(STORE_KEY) === "1";
+    } catch (e) {
+      muted = false;
+    }
+
+    function ensure() {
+      if (muted) return null;
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        try {
+          ctx = new AC();
+        } catch (e) {
+          return null;
+        }
+        master = ctx.createGain();
+        master.gain.value = 0.32;
+        master.connect(ctx.destination);
+
+        const length = Math.floor(ctx.sampleRate * 0.4);
+        noise = ctx.createBuffer(1, length, ctx.sampleRate);
+        const data = noise.getChannelData(0);
+        for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
+      }
+      if (ctx.state === "suspended") ctx.resume();
+      return ctx;
+    }
+
+    function tone(opts) {
+      const c = ensure();
+      if (!c) return;
+      const dur = opts.dur || 0.12;
+      const vol = opts.vol || 0.15;
+      const t0 = c.currentTime + (opts.delay || 0);
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = opts.type || "sine";
+      osc.frequency.setValueAtTime(opts.freq || 440, t0);
+      if (opts.freqEnd) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, opts.freqEnd), t0 + dur);
+      }
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(gain);
+      gain.connect(master);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.02);
+    }
+
+    function boom(vol, dur) {
+      const c = ensure();
+      if (!c || !noise) return;
+      const t0 = c.currentTime;
+      const src = c.createBufferSource();
+      src.buffer = noise;
+      const filter = c.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(1800, t0);
+      filter.frequency.exponentialRampToValueAtTime(120, t0 + dur);
+      const gain = c.createGain();
+      gain.gain.setValueAtTime(vol, t0);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(master);
+      src.start(t0);
+      src.stop(t0 + dur);
+      tone({ type: "sine", freq: 120, freqEnd: 40, dur: dur * 0.9, vol: vol * 0.5 });
+    }
+
+    return {
+      unlock: ensure,
+      isMuted() { return muted; },
+      toggle() {
+        muted = !muted;
+        try {
+          localStorage.setItem(STORE_KEY, muted ? "1" : "0");
+        } catch (e) { /* storage unavailable */ }
+        if (muted) {
+          if (ctx && ctx.state === "running") {
+            try { ctx.suspend(); } catch (e) { /* ignore */ }
+          }
+        } else {
+          ensure();
+        }
+        return muted;
+      },
+      shoot() {
+        const t = performance.now();
+        if (t - lastShotAt < 40) return;
+        lastShotAt = t;
+        tone({ type: "square", freq: 880, freqEnd: 260, dur: 0.07, vol: 0.05 });
+      },
+      hit() { tone({ type: "triangle", freq: 340, freqEnd: 150, dur: 0.05, vol: 0.07 }); },
+      explode() { boom(0.3, 0.36); },
+      hurt() {
+        tone({ type: "sawtooth", freq: 240, freqEnd: 60, dur: 0.35, vol: 0.15 });
+        boom(0.16, 0.22);
+      },
+      power() {
+        tone({ type: "sine", freq: 660, dur: 0.1, vol: 0.16 });
+        tone({ type: "sine", freq: 990, dur: 0.12, vol: 0.15, delay: 0.08 });
+        tone({ type: "sine", freq: 1320, dur: 0.16, vol: 0.12, delay: 0.16 });
+      },
+      wave() {
+        tone({ type: "triangle", freq: 440, dur: 0.12, vol: 0.13 });
+        tone({ type: "triangle", freq: 660, dur: 0.18, vol: 0.13, delay: 0.1 });
+      },
+      over() {
+        tone({ type: "sine", freq: 520, dur: 0.2, vol: 0.15 });
+        tone({ type: "sine", freq: 390, dur: 0.22, vol: 0.15, delay: 0.18 });
+        tone({ type: "sine", freq: 260, dur: 0.5, vol: 0.15, delay: 0.38 });
+      },
+      click() { tone({ type: "square", freq: 620, dur: 0.045, vol: 0.06 }); }
+    };
+  })();
+
+  function syncMuteButton() {
+    const m = Sound.isMuted();
+    muteBtn.textContent = m ? "🔇" : "🔊";
+    muteBtn.setAttribute("aria-pressed", m ? "true" : "false");
+    muteBtn.setAttribute("aria-label", m ? "Sound off" : "Sound on");
+  }
+
+  function toggleMute() {
+    const nowMuted = Sound.toggle();
+    syncMuteButton();
+    if (!nowMuted) Sound.click();
+  }
 
   // ============= HELPERS =============
   const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
@@ -591,6 +848,7 @@
           h: 18
         });
       }
+      Sound.shoot();
     }
 
     // --- Bullets ---
@@ -644,14 +902,17 @@
             score += e.points;
             waveKills++;
             explode(e.x, e.y, e.color, 22);
+            Sound.explode();
             spawnPowerUp(e.x, e.y);
             if (waveKills >= CONFIG.waveKillTarget) {
               waveKills = 0;
               wave++;
+              Sound.wave();
               banner = { text: "WAVE " + wave, until: now + 1900 };
             }
           } else {
             explode(b.x, b.y, "#ffffff", 5);
+            Sound.hit();
           }
           break;
         }
@@ -701,6 +962,7 @@
       if (Math.abs(p.x + p.w / 2 - player.x) < (player.w / 2 + p.w / 2) * 0.85 &&
           Math.abs(p.y + p.h / 2 - player.y) < (player.h / 2 + p.h / 2) * 0.85) {
         applyPowerUp(p.type, now);
+        Sound.power();
         explode(p.x + p.w / 2, p.y + p.h / 2, p.color, 12);
         powerUps.splice(i, 1);
       }
@@ -720,6 +982,7 @@
   function loseLife(now) {
     lives--;
     explode(player.x, player.y, "#00d4aa", 35);
+    Sound.hurt();
     invulnUntil = now + CONFIG.invulnDuration;
     if (lives <= 0) {
       lives = 0;
@@ -737,6 +1000,7 @@
 
   function gameOver() {
     state = "over";
+    Sound.over();
     if (score > best) {
       best = score;
       try {
@@ -837,13 +1101,15 @@
     controlsEl.innerHTML = isTouch
       ? "<div><b>Move:</b> drag anywhere on the screen</div>" +
         "<div><b>Fire:</b> automatic — your ship keeps shooting</div>" +
-        "<div><b>Pause:</b> switch away from the app</div>"
+        "<div><b>Pause:</b> switch away from the app</div>" +
+        "<div><b>Sound:</b> 🔊 button in the top bar</div>"
       : "<div><b>Move:</b> Arrow keys or <b>W A S D</b></div>" +
         "<div><b>Fire:</b> hold <b>Space</b>, or hold the mouse button</div>" +
-        "<div><b>Pause:</b> press <b>P</b> or <b>Esc</b></div>";
+        "<div><b>Pause:</b> press <b>P</b> or <b>Esc</b> · <b>M</b> mutes</div>";
   }
 
   function start() {
+    Sound.click();
     resetGame();
     state = "playing";
     last = performance.now();
@@ -852,6 +1118,7 @@
   }
 
   function resume() {
+    Sound.click();
     state = "playing";
     last = performance.now();
     overlay.classList.add("hidden");
@@ -882,6 +1149,11 @@
       e.preventDefault();
     }
     if (k.startsWith("Arrow")) e.preventDefault();
+
+    if (k === "m" || k === "M") {
+      toggleMute();
+      return;
+    }
 
     if ((k === "Enter" || k === " ") && !overlay.classList.contains("hidden")) {
       e.preventDefault();
@@ -956,19 +1228,62 @@
     else start();
   });
 
+  muteBtn.addEventListener("click", () => toggleMute());
+
+  ["pointerdown", "keydown", "touchstart"].forEach((evt) => {
+    window.addEventListener(evt, () => Sound.unlock(), { once: true, passive: true });
+  });
+
   window.addEventListener("resize", () => {
     resize();
     makeStars();
   });
 
+  // ============= BOOT / LOADING SCREEN =============
+  function beginLoading() {
+    const t0 = performance.now();
+    const minDuration = 800;
+    let fontsDone = !(document.fonts && document.fonts.ready);
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        fontsDone = true;
+      });
+    }
+
+    function step(t) {
+      const elapsed = t - t0;
+      let pct = Math.min(1, elapsed / minDuration);
+      if (!fontsDone) pct = Math.min(pct, 0.92);
+      if (elapsed >= 2800) pct = 1;
+
+      const shown = Math.round(pct * 100);
+      loaderBar.style.width = shown + "%";
+      loaderPct.textContent = shown >= 100 ? "Ready" : "Initializing " + shown + "%";
+
+      if (pct >= 1) {
+        loaderEl.classList.add("done");
+        overlay.classList.remove("hidden");
+        window.setTimeout(() => {
+          loaderEl.style.display = "none";
+        }, 900);
+        return;
+      }
+      requestAnimationFrame(step);
+    }
+
+    requestAnimationFrame(step);
+  }
+
   // ============= INIT =============
   populateControls();
+  syncMuteButton();
   bestLineEl.textContent = best > 0 ? `Personal best: ${best}` : "";
   resize();
   makeStars();
   resetGame();
   state = "menu";
-  overlay.classList.remove("hidden");
+  beginLoading();
   requestAnimationFrame((t) => {
     last = t;
     requestAnimationFrame(frame);
