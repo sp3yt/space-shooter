@@ -90,6 +90,6 @@ Tuning lives in the `CONFIG` object at the top of the script: player speed, bull
 
 ## Ownership
 
-© 2026 SP3Blox. All rights reserved.
+© 2026 sp3. All rights reserved.
 
 This is a personal project, not an open-source template. The code is public so the game can be played and reviewed — it is not offered for reuse, redistribution, or contributions.
