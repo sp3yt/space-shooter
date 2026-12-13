@@ -7,14 +7,14 @@
   <meta name="description" content="A single-file HTML5 arcade shooter with touch and keyboard controls, six enemy types, power-ups and endless waves.">
   <meta name="author" content="sp3">
   <meta name="theme-color" content="#0a0a12">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600&display=swap">
+
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
       --bg: #0a0a12;
-      --fg: #e0e8f0;
-      --muted: #6a768a;
+      --fg: #e8f1f2;
+      --muted: #7a8794;
       --accent: #00d4aa;
       --accent-glow: rgba(0, 212, 170, 0.4);
       --danger: #ff4757;
@@ -24,7 +24,7 @@
     html, body {
       height: 100%;
       overflow: hidden;
-      font-family: 'Inter', sans-serif;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--fg);
       -webkit-text-size-adjust: 100%;
@@ -42,70 +42,51 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    #hud {
-      position: fixed;
-      top: 64px;
-      left: 16px;
-      right: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 16px;
-      pointer-events: none;
-      font-family: 'Orbitron', monospace;
-    }
-
-    #hud > div { flex: 1; }
-    #hud > div:nth-child(2),
-    #hud > div:nth-child(3),
-    #hud > div:nth-child(4) { text-align: right; }
-
-    .hud-label {
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 2px;
-      font-size: 10px;
-      margin-bottom: 4px;
-    }
-
-    .hud-value {
-      color: var(--fg);
-      font-size: 20px;
-      text-shadow: 0 0 12px rgba(255, 255, 255, 0.25);
-    }
-
-    #score .hud-value { color: var(--accent); }
-    #lives .hud-value { color: var(--danger); font-size: 16px; letter-spacing: 2px; }
-    #level .hud-value { color: var(--warning); }
-    #best .hud-value { color: var(--muted); font-size: 16px; }
-
     #top-bar {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
+      height: 84px;
+      background: rgba(8, 8, 15, 0.82);
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    #top-bar .bar-row {
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 12px 16px;
-      background: rgba(10, 10, 18, 0.82);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid #2a3a4a;
-      z-index: 100;
+      gap: 8px;
+      height: 34px;
+      padding: 6px 16px 0;
     }
 
     #top-bar .title {
-      font-family: 'Orbitron', monospace;
-      font-size: clamp(14px, 4vw, 18px);
-      letter-spacing: 4px;
+      font-size: 14px;
       color: var(--accent);
       white-space: nowrap;
     }
 
     #top-bar .version {
-      font-size: 11px;
+      font-size: 10px;
       color: var(--muted);
       margin-left: auto;
+      white-space: nowrap;
+    }
+
+    #hud {
+      display: flex;
+      align-items: center;
+      height: 50px;
+      padding: 0 16px;
+      pointer-events: none;
+    }
+
+    #hud > div {
+      flex: 1;
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
       white-space: nowrap;
     }
 
@@ -116,14 +97,13 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 22px;
-      background: rgba(10, 10, 18, 0.92);
-      backdrop-filter: blur(8px);
+      gap: 14px;
+      background: rgba(9, 9, 15, 0.95);
       text-align: center;
-      padding: 72px 24px 40px;
+      padding: 40px 24px;
       transition: opacity 0.25s ease;
       opacity: 1;
-      z-index: 50;
+      z-index: 110;
     }
 
     #overlay.hidden {
@@ -133,52 +113,52 @@
 
     #overlay h1 {
       margin: 0;
-      font-family: 'Orbitron', monospace;
-      font-weight: 900;
-      font-size: clamp(34px, 9vw, 76px);
-      letter-spacing: 6px;
-      line-height: 1.05;
+      font-weight: 400;
+      font-size: 38px;
+      letter-spacing: 0;
+      line-height: 1.1;
       color: var(--accent);
-      text-shadow: 0 0 40px var(--accent-glow), 0 0 80px var(--accent-glow);
+      max-width: 430px;
     }
 
     #overlay p {
       margin: 0;
       color: var(--muted);
-      max-width: 520px;
+      max-width: 430px;
       line-height: 1.6;
       font-size: 15px;
     }
 
     #overlay .controls {
-      display: grid;
-      gap: 8px;
       color: var(--fg);
-      font-size: 14px;
-      max-width: 520px;
+      font-size: 12px;
+      line-height: 1.6;
+      max-width: 430px;
+      white-space: pre-line;
     }
 
-    #overlay .controls b { color: var(--accent); font-weight: 600; }
-
     #overlay button {
-      padding: 16px 48px;
-      font-family: 'Orbitron', monospace;
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: 3px;
-      border: 2px solid var(--accent);
-      background: transparent;
-      color: var(--accent);
+      width: 100%;
+      max-width: 430px;
+      min-height: 58px;
+      padding: 0 18px;
+      font-family: inherit;
+      font-size: 20px;
+      font-weight: 400;
+      letter-spacing: 0;
+      border: none;
+      background: var(--accent);
+      color: #0a0a12;
       cursor: pointer;
-      transition: background 0.2s ease, color 0.2s ease, transform 0.1s ease;
-      border-radius: 4px;
+      transition: background 0.2s ease, transform 0.1s ease;
+      border-radius: 8px;
       touch-action: manipulation;
     }
 
     #overlay button:hover,
     #overlay button:active {
-      background: var(--accent);
-      color: var(--bg);
+      background: #22e5bb;
+      color: #0a0a12;
     }
 
     #overlay button:active { transform: scale(0.97); }
@@ -188,28 +168,28 @@
       outline-offset: 4px;
     }
 
-    #best-line { font-size: 12px; color: var(--muted); letter-spacing: 1px; }
+    #best-line { font-size: 11px; color: var(--muted); }
 
     /* ---------- mute button ---------- */
     #top-bar .mute {
-      margin-left: 12px;
-      padding: 6px 10px;
-      font-size: 14px;
+      pointer-events: auto;
+      width: 62px;
+      height: 26px;
+      padding: 0;
+      font-family: inherit;
+      font-size: 10px;
       line-height: 1;
       color: var(--fg);
-      background: transparent;
-      border: 1px solid #2a3a4a;
-      border-radius: 6px;
+      background: #21212e;
+      border: 1px solid #3a3a4a;
+      border-radius: 4px;
       cursor: pointer;
       touch-action: manipulation;
     }
 
     #top-bar .mute:active { transform: scale(0.94); }
 
-    #top-bar .mute[aria-pressed="true"] {
-      opacity: 0.45;
-      border-color: #1c2633;
-    }
+    #top-bar .mute[aria-pressed="true"] { color: var(--muted); }
 
     /* ---------- loading screen ---------- */
     #loader {
@@ -220,10 +200,10 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 22px;
+      gap: 18px;
       padding: 32px 24px;
       text-align: center;
-      background: radial-gradient(circle at 50% 38%, #111a2a 0%, #0a0a12 68%);
+      background: #0a0a12;
       transition: opacity 0.55s ease, visibility 0.55s ease;
       opacity: 1;
       visibility: visible;
@@ -236,40 +216,24 @@
     }
 
     #loader .logo {
-      font-family: 'Orbitron', monospace;
-      font-weight: 900;
-      font-size: clamp(26px, 7vw, 54px);
-      letter-spacing: 7px;
+      font-size: 34px;
+      font-weight: 400;
+      letter-spacing: 0;
       color: var(--accent);
-      text-shadow: 0 0 34px var(--accent-glow), 0 0 70px var(--accent-glow);
     }
 
     #loader .tagline {
-      font-size: 11px;
-      letter-spacing: 5px;
+      font-size: 10px;
+      letter-spacing: 0;
       text-transform: uppercase;
       color: var(--muted);
     }
 
-    #loader .ship {
-      width: 0;
-      height: 0;
-      border-left: 11px solid transparent;
-      border-right: 11px solid transparent;
-      border-bottom: 26px solid var(--accent);
-      filter: drop-shadow(0 0 12px var(--accent-glow));
-      animation: loader-float 1.5s ease-in-out infinite alternate;
-    }
-
-    @keyframes loader-float {
-      from { transform: translateY(5px); }
-      to   { transform: translateY(-5px); }
-    }
-
     #loader .track {
-      width: min(320px, 72vw);
-      height: 6px;
-      border-radius: 999px;
+      width: 300px;
+      max-width: 78vw;
+      height: 10px;
+      border-radius: 5px;
       background: #17202e;
       overflow: hidden;
     }
@@ -277,69 +241,49 @@
     #loader .bar {
       height: 100%;
       width: 0%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #00997f, #00d4aa);
-      box-shadow: 0 0 16px var(--accent-glow);
+      border-radius: 5px;
+      background: var(--accent);
       transition: width 0.15s linear;
     }
 
     #loader .pct {
-      font-family: 'Orbitron', monospace;
       font-size: 10px;
-      letter-spacing: 3px;
+      letter-spacing: 0;
       color: var(--muted);
       text-transform: uppercase;
     }
 
     @media (max-width: 620px) {
-      #hud {
-        top: 56px;
-        left: 12px;
-        right: 12px;
-        gap: 8px;
-      }
-
-      .hud-value { font-size: 17px; }
-      #lives .hud-value { font-size: 13px; }
-      #best .hud-value { font-size: 13px; }
+      #top-bar .title { font-size: 13px; }
+      #hud > div { font-size: 10px; }
 
       #overlay {
-        gap: 16px;
-        padding: 64px 18px 28px;
+        gap: 12px;
+        padding: 32px 18px;
       }
 
+      #overlay h1 { font-size: 34px; }
       #overlay p { font-size: 14px; }
-      #overlay .controls { font-size: 13px; }
+      #overlay .controls { font-size: 12px; }
     }
   </style>
 </head>
 <body>
   <div id="top-bar">
-    <span class="title">SPACE SHOOTER</span>
-    <span class="version">v2.2 — Galactic Defense</span>
-    <button id="muteBtn" class="mute" type="button" aria-label="Sound on" aria-pressed="false">🔊</button>
+    <div class="bar-row">
+      <span class="title">SPACE SHOOTER</span>
+      <span class="version">v2.2</span>
+      <button id="muteBtn" class="mute" type="button" aria-label="Sound on" aria-pressed="false">SND ON</button>
+    </div>
+    <div id="hud">
+      <div id="score">SCORE 0</div>
+      <div id="lives">LIVES 3</div>
+      <div id="level">WAVE 1</div>
+      <div id="best">BEST 0</div>
+    </div>
   </div>
 
   <canvas id="game" aria-label="Space Shooter game area"></canvas>
-
-  <div id="hud">
-    <div id="score">
-      <div class="hud-label">SCORE</div>
-      <div class="hud-value">0</div>
-    </div>
-    <div id="lives">
-      <div class="hud-label">LIVES</div>
-      <div class="hud-value">♥♥♥</div>
-    </div>
-    <div id="level">
-      <div class="hud-label">WAVE</div>
-      <div class="hud-value">1</div>
-    </div>
-    <div id="best">
-      <div class="hud-label">BEST</div>
-      <div class="hud-value">0</div>
-    </div>
-  </div>
 
   <div id="overlay" class="hidden">
     <h1 id="title">SPACE SHOOTER</h1>
@@ -351,10 +295,9 @@
 
   <div id="loader" role="status" aria-live="polite">
     <div class="logo">SPACE SHOOTER</div>
-    <div class="tagline">Galactic Defense</div>
-    <div class="ship"></div>
+    <div class="tagline">GALACTIC DEFENSE</div>
     <div class="track"><div class="bar" id="loaderBar"></div></div>
-    <div class="pct" id="loaderPct">Initializing 0%</div>
+    <div class="pct" id="loaderPct">INITIALIZING 0%</div>
   </div>
 
   <script>
@@ -388,10 +331,10 @@
   const msgEl = document.getElementById("message");
   const controlsEl = document.getElementById("controls");
   const bestLineEl = document.getElementById("best-line");
-  const scoreEl = document.querySelector("#score .hud-value");
-  const livesEl = document.querySelector("#lives .hud-value");
-  const levelEl = document.querySelector("#level .hud-value");
-  const bestEl = document.querySelector("#best .hud-value");
+  const scoreEl = document.getElementById("score");
+  const livesEl = document.getElementById("lives");
+  const levelEl = document.getElementById("level");
+  const bestEl = document.getElementById("best");
   const loaderEl = document.getElementById("loader");
   const loaderBar = document.getElementById("loaderBar");
   const loaderPct = document.getElementById("loaderPct");
@@ -599,7 +542,7 @@
 
   function syncMuteButton() {
     const m = Sound.isMuted();
-    muteBtn.textContent = m ? "🔇" : "🔊";
+    muteBtn.textContent = m ? "SND OFF" : "SND ON";
     muteBtn.setAttribute("aria-pressed", m ? "true" : "false");
     muteBtn.setAttribute("aria-label", m ? "Sound off" : "Sound on");
   }
@@ -772,7 +715,7 @@
     ctx.fill();
     ctx.shadowBlur = 0;
     ctx.fillStyle = "#0a0a12";
-    ctx.font = "bold 14px Orbitron, monospace";
+    ctx.font = "14px system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(p.label, 0, 1);
@@ -992,10 +935,10 @@
   }
 
   function updateHUD() {
-    scoreEl.textContent = score;
-    livesEl.textContent = "♥".repeat(Math.max(0, lives));
-    levelEl.textContent = wave;
-    bestEl.textContent = Math.max(best, score);
+    scoreEl.textContent = "SCORE " + score;
+    livesEl.textContent = "LIVES " + Math.max(0, lives);
+    levelEl.textContent = "WAVE " + wave;
+    bestEl.textContent = "BEST " + Math.max(best, score);
   }
 
   function gameOver() {
@@ -1010,6 +953,7 @@
       }
     }
     titleEl.textContent = "GAME OVER";
+    titleEl.style.fontSize = "34px";
     msgEl.textContent = `Final score: ${score} · Reached wave ${wave}`;
     controlsEl.innerHTML = "";
     bestLineEl.textContent = `Personal best: ${best}`;
@@ -1077,9 +1021,7 @@
       const t = (banner.until - now) / 1900;
       ctx.globalAlpha = Math.min(1, t * 3);
       ctx.fillStyle = "#00d4aa";
-      ctx.shadowColor = "#00d4aa";
-      ctx.shadowBlur = 30;
-      ctx.font = "900 " + Math.round(Math.min(W * 0.12, 64)) + "px Orbitron, monospace";
+      ctx.font = Math.round(Math.min(W * 0.12, 64)) + "px system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(banner.text, W / 2, H * 0.36);
@@ -1098,14 +1040,9 @@
 
   // ============= GAME FLOW =============
   function populateControls() {
-    controlsEl.innerHTML = isTouch
-      ? "<div><b>Move:</b> drag anywhere on the screen</div>" +
-        "<div><b>Fire:</b> automatic — your ship keeps shooting</div>" +
-        "<div><b>Pause:</b> switch away from the app</div>" +
-        "<div><b>Sound:</b> 🔊 button in the top bar</div>"
-      : "<div><b>Move:</b> Arrow keys or <b>W A S D</b></div>" +
-        "<div><b>Fire:</b> hold <b>Space</b>, or hold the mouse button</div>" +
-        "<div><b>Pause:</b> press <b>P</b> or <b>Esc</b> · <b>M</b> mutes</div>";
+    controlsEl.textContent = isTouch
+      ? "Move: drag anywhere\nFire: automatic\nPause: switch away from the app"
+      : "Move: arrows or WASD     Fire: Space or mouse\nPause: P or Esc     Mute: M";
   }
 
   function start() {
@@ -1130,6 +1067,7 @@
     pointer.active = false;
     pointer.fire = false;
     titleEl.textContent = "PAUSED";
+    titleEl.style.fontSize = "34px";
     msgEl.textContent = "Take a breath. Your run is frozen.";
     controlsEl.innerHTML = "";
     bestLineEl.textContent = `Wave ${wave} · Score ${score}`;
@@ -1259,7 +1197,7 @@
 
       const shown = Math.round(pct * 100);
       loaderBar.style.width = shown + "%";
-      loaderPct.textContent = shown >= 100 ? "Ready" : "Initializing " + shown + "%";
+      loaderPct.textContent = shown >= 100 ? "READY" : "INITIALIZING " + shown + "%";
 
       if (pct >= 1) {
         loaderEl.classList.add("done");
