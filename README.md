@@ -10,7 +10,7 @@
 
 ## What this is
 
-A vertical space shooter I built and maintain. You pilot one ship against endless waves of enemy craft, collect power-ups, and try to beat your own high score. The entire game — markup, styling, and logic — lives in `index.html`.
+A vertical space shooter I built and maintain. You pilot one ship against endless waves of enemy craft, collect power-ups, and try to beat your own high score.
 
 - **Waves:** every 15 kills starts the next wave. Spawn rate and enemy speed ramp up with each wave.
 - **Lives:** you start with 3. A hit costs one life and gives you ~1.6 seconds of invulnerability. The run ends at zero — your best score is saved in the browser.
